@@ -1,0 +1,20 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 40, "padding": 10}}}%%
+flowchart TB
+    subgraph LOAD["Loading a page · netchat.py"]
+        direction LR
+        URL(["{icon:tabler:world}<b>Web address</b>"]) --> CHECK{"Public<br/>HTML page?"} -->|yes| READ["{icon:tabler:file-text}<b>Read the text</b><br/>BeautifulSoup"] --> CUT["{icon:tabler:scissors}<b>Cut into passages</b><br/>1,400 characters,<br/>overlapping"]
+    end
+    subgraph ASK["Answering a question · app.py + netchat.py"]
+        direction LR
+        Q(["{icon:tabler:message-question}<b>Your question</b>"]) --> FIND["{icon:tabler:search}<b>Find the best 4</b><br/>TF-IDF"] --> LLM["{icon:devicon:huggingface}<b>Write the answer</b><br/>Llama 3.1 8B<br/>hosted by a provider"] --> CHAT["{icon:logos:streamlit}<b>Chat page</b><br/>answer + passages"]
+    end
+    LOAD ==>|"passages, kept for this session"| ASK
+
+%%include classes.mmd
+    class URL,Q input
+    class CHECK decision
+    class READ,CUT,FIND process
+    class LLM model
+    class CHAT ui
+    style LOAD fill:#22C55E14,stroke:#22C55E,stroke-dasharray:4 3
+    style ASK fill:#3B82F614,stroke:#3B82F6,stroke-dasharray:4 3
