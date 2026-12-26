@@ -32,3 +32,7 @@ Live hosted inference must pass before calling the app end-to-end working. Whole
 - Local Streamlit health endpoint returned `ok` on port 8501.
 
 The core single-page MVP works in the tested flow. This is not a production readiness claim or a guarantee for every website/model/provider. The repaired app is running locally; Hugging Face still contains the original code until these changes are pushed.
+
+## Update, 26 December 2026
+
+Hosted inference now needs a payment card, so it was replaced with Qwen2.5 1.5B running on the CPU through llama.cpp. NetChat no longer uses a token. Sections above that mention hosted inference, tokens or Llama 3.1 describe the earlier version.

@@ -1,27 +1,21 @@
 """Chat with a webpage using retrieval-augmented generation."""
-import os
+import logging
 import streamlit as st
-from dotenv import load_dotenv
-from huggingface_hub import get_token
+import netchat
 from netchat import load_page, answer_question
 
-load_dotenv()
 st.set_page_config(page_title='NetChat', page_icon='🐦')
 st.title('NetChat 🐦')
 st.caption('Load a webpage, then ask questions about its content.')
 
-def setting(name, default=''):
-    try:
-        return os.getenv(name) or st.secrets.get(name, default)
-    except FileNotFoundError:
-        return os.getenv(name, default)
+@st.cache_resource(show_spinner='Starting the language model…')
+def get_model():
+    return netchat.load_model()
 
 with st.sidebar:
-    st.header('Connection')
-    token = st.text_input('Hugging Face token', value=setting('HF_TOKEN') or get_token() or setting('HUGGINGFACEHUB_API_TOKEN'),
-                          type='password', help='Uses your local Hugging Face login when available. You can override it with an Inference Providers token.')
-    model = st.text_input('Model', value=setting('HF_MODEL', 'meta-llama/Llama-3.1-8B-Instruct'))
-    st.caption('Hosted inference requires an authorized token and available provider quota.')
+    st.header('About')
+    st.caption('Free to use, with no token or account. Answers come from Qwen2.5 1.5B, a small model running on this '
+               "app's own processor, so they can take a little while. Check them against the source passages.")
     if st.button('Clear conversation'):
         st.session_state.messages = []
 
@@ -52,14 +46,15 @@ else:
                 with st.expander('Source passages'):
                     for passage in message['sources']:
                         st.write(passage)
-    question = st.chat_input('Ask about this webpage', disabled=not bool(token))
-    if not token:
-        st.info('Add your Hugging Face token in the sidebar to enable answers.')
+    question = st.chat_input('Ask about this webpage')
     if question:
         try:
-            with st.spinner('Finding an answer…'):
-                answer, passages = answer_question(page, question, messages, token, model)
+            with st.chat_message('user'):
+                st.write(question)
+            with st.chat_message('assistant'), st.spinner('Reading the page…'):
+                answer, passages = answer_question(page, question, messages, get_model(), on_text=st.empty().markdown)
             messages.extend([{'role': 'user', 'content': question}, {'role': 'assistant', 'content': answer, 'sources': passages}])
             st.rerun()
-        except Exception:
-            st.error("The model request failed. Check your token's Inference Providers permission, model availability, and provider quota, then retry.")
+        except Exception as exc:
+            logging.getLogger('netchat').error('Could not answer: %s: %s', type(exc).__name__, exc)
+            st.error('Could not write an answer. Please try again.')

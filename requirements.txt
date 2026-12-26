@@ -1,5 +1,8 @@
+# Ready-made CPU builds of llama-cpp-python, so nothing has to be compiled
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+--only-binary=llama-cpp-python
+llama-cpp-python==0.3.38
 streamlit>=1.50,<2
 huggingface-hub>=1.0,<2
 beautifulsoup4>=4.12,<5
 requests>=2.32,<3
-python-dotenv>=1.0,<2

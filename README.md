@@ -9,6 +9,8 @@ python_version: 3.11
 app_file: app.py
 pinned: false
 license: mit
+preload_from_hub:
+  - Qwen/Qwen2.5-1.5B-Instruct-GGUF qwen2.5-1.5b-instruct-q4_k_m.gguf 91cad51170dc346986eccefdc2dd33a9da36ead9
 short_description: Chat with Website using RAG
 ---
 
@@ -22,12 +24,12 @@ short_description: Chat with Website using RAG
 
 <a href="#install"><b>Get Started</b></a>
 
-<sub>Needs a Hugging Face token · No graphics card needed</sub>
+<sub>Free · No token or account · No graphics card needed</sub>
 
 </div>
 
 <p align="center">
-  <img src="images/screenshot.png" width="880" alt="NetChat with the Wikipedia page on the memex loaded, ready for a question once a Hugging Face token is added">
+  <img src="images/screenshot.png" width="880" alt="NetChat with the Wikipedia page on the memex loaded, ready for a question">
 </p>
 
 ## What It Does
@@ -43,8 +45,7 @@ plain English.
 
 ## Install
 
-You need Python 3.11 or newer, and a [Hugging Face](https://huggingface.co/settings/tokens) token with
-the **Inference Providers** permission. Then run:
+You need Python 3.11 or newer and about 1.5 GB of free disk space. Then run:
 
 ```bash
 git clone https://github.com/CaptainBlue793/NetChat.git
@@ -53,8 +54,8 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py          # opens NetChat at http://localhost:8501
 ```
 
-Paste your token in the sidebar. To avoid doing that each time, copy `.env.example` to `.env` and set
-`HF_TOKEN` there. Git ignores `.env`, so the token stays on your computer.
+The language model (1.1 GB) downloads the first time you ask a question. After that it is kept on your
+computer.
 
 ## Your First Question
 
@@ -65,23 +66,22 @@ Paste your token in the sidebar. To avoid doing that each time, copy `.env.examp
 ## How It Works
 
 <p align="center">
-  <img src="images/diagrams/01-overview.svg" alt="How NetChat works: a public HTML page is read and cut into overlapping passages of 1,400 characters; for each question, TF-IDF finds the best four passages, a hosted Llama 3.1 8B model writes the answer, and the chat page shows it with its passages">
+  <img src="images/diagrams/01-overview.svg" alt="How NetChat works: a public HTML page is read and cut into overlapping passages of 1,400 characters; for each question, NetChat takes the opening passage and the best two found by TF-IDF, a Qwen2.5 1.5B model running on the CPU writes the answer, and the chat page shows it with its passages">
 </p>
 
 <p align="center"><sub>🟦 you · 🟨 checks the page · 🟩 processing · 🟪 uses an AI model · 🟥 interface</sub></p>
 
 1. **Read.** NetChat downloads the page, takes out the readable text and cuts it into passages.
-2. **Search.** It finds the four passages whose words best match your question.
-3. **Answer.** A language model hosted through Hugging Face writes the answer from those passages and
-   your recent messages.
+2. **Search.** It takes the page's opening passage and the two others whose words best match your question.
+3. **Answer.** A small language model writes the answer from those passages and your recent messages.
 
-The model is `meta-llama/Llama-3.1-8B-Instruct`. You can choose another in the sidebar, or with
-`HF_MODEL` in `.env`. Which models are available depends on your Hugging Face account.
+The model is [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). It runs on the
+processor of the computer NetChat runs on, so there is nothing to pay for and no usage limit.
 
 ### Built With
 
-Python, Beautiful Soup, Hugging Face Inference and Streamlit, with 7 tests. The tests use a stand-in for
-the model, so they need no token:
+Python, Beautiful Soup, llama.cpp and Streamlit, with 9 tests. The tests use a stand-in for the model, so
+they run in seconds:
 
 ```bash
 python -m unittest -v
@@ -89,8 +89,7 @@ python -m unittest -v
 
 ## Privacy
 
-- Your question, recent messages and the matching passages are sent to Hugging Face and the provider
-  that runs the model.
+- Your questions and the page's text are not sent to any AI service. The model runs inside NetChat.
 - NetChat doesn't save your conversation. It is gone when you close the page or load another one.
 
 ## Good To Know
@@ -98,6 +97,7 @@ python -m unittest -v
 - It reads one page at a time, not a whole website.
 - PDFs, pages behind a login and pages that need JavaScript don't work. Pages can be up to 2 MB.
 - Search is by words, not meaning, so use words that are likely to be on the page.
-- Answers can still be wrong. Check them against the passages.
+- The model is small, so answers can be wrong. Check them against the passages.
+- On a free Hugging Face Space, answers take longer than on most computers, and one is written at a time.
 - NetChat refuses private and local addresses, but this is a basic check. Don't rely on it alone if you
   host NetChat for other people.
